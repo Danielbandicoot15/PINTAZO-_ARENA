@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PINTAZO! ARENA</title>
+<style>
+  :root{--bg:#101522;--panel:#1a2435;--panel2:#222f43;--line:#3a4b64;--cyan:#42d7ff;--pink:#ff5d83;--yellow:#ffe47a;--text:#f4f7ff;--muted:#a9b8cb}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:ui-monospace,Menlo,Consolas,monospace}
+  body{min-height:100vh;background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);background-size:16px 16px}
+  button,input,select{font:inherit}
+  button{border:2px solid #71839d;background:#293950;color:#fff;padding:12px 16px;cursor:pointer;font-weight:900;letter-spacing:.04em;box-shadow:0 4px 0 #111a28;transition:transform .08s,filter .08s}
+  button:hover{filter:brightness(1.18)}button:active{transform:translateY(3px);box-shadow:0 1px 0 #111a28}
+  button.primary{background:#087eae;border-color:#72e6ff;color:#fff}
+  button.pink{background:#a92d56;border-color:#ff8baa}
+  button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(1)}
+  .screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+  .hidden{display:none!important}
+  .panel{width:min(900px,100%);background:linear-gradient(180deg,#202c40,#172133);border:3px solid #50627d;box-shadow:0 10px 0 #0a101a,0 0 0 5px #0e1624;padding:clamp(18px,4vw,36px);position:relative}
+  .panel:before,.panel:after{content:"";position:absolute;width:12px;height:12px;background:var(--yellow);border:2px solid #192338;top:-8px;left:-8px}.panel:after{left:auto;right:-8px}
+  .logo{margin:0;text-align:center;font-size:clamp(42px,8vw,82px);line-height:.95;letter-spacing:-.08em;color:var(--yellow);text-shadow:5px 5px 0 #9c542b,9px 9px 0 #101522}
+  .logo span{display:block;color:var(--cyan);font-size:.36em;letter-spacing:.28em;margin-top:18px;text-shadow:3px 3px 0 #12516a}
+  .tagline{text-align:center;color:#c5d3e6;margin:26px 0 28px;font-size:13px;line-height:1.8}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .mode-button{min-height:88px;font-size:14px;line-height:1.5}
+  .mode-button small{display:block;font-size:10px;font-weight:500;opacity:.8;margin-top:4px}
+  .options{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0;color:var(--muted);font-size:12px}
+  select,input{background:#0e1726;color:white;border:2px solid #50627d;padding:10px;max-width:100%}
+  .join-row{display:flex;gap:8px;max-width:560px;margin:12px auto 0}.join-row input{flex:1;min-width:0}
+  .controls{border-top:1px dashed #51617a;margin-top:24px;padding-top:18px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px;color:#c8d6e8;font-size:11px;line-height:1.6}
+  .key{display:inline-block;background:#0d1625;border:1px solid #8293ac;border-bottom-width:3px;border-radius:3px;padding:1px 5px;color:#fff;font-weight:900;min-width:20px;text-align:center}
+  .note{color:#90a2ba;font-size:10px;line-height:1.6;text-align:center;margin:15px 0 0}
+  .lobby-panel{text-align:center;max-width:680px}
+  .lobby-panel h2{color:var(--yellow);font-size:clamp(26px,5vw,42px);margin:0 0 10px}
+  .room-code{font-size:clamp(16px,3vw,26px);background:#0a1321;border:2px dashed var(--cyan);padding:16px;margin:18px 0;overflow-wrap:anywhere;color:var(--cyan);font-weight:900;user-select:all}
+  .lobby-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .lobby-status{min-height:24px;color:#bdcce0;font-size:12px}
+  #game{display:block;padding:12px;min-height:100vh}
+  .game-shell{width:min(1100px,100%);margin:0 auto}
+  .hud{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:0 auto 10px;max-width:960px}
+  .team-box{padding:9px 12px;border:2px solid #425570;background:#182438;min-width:0}
+  .team-box.blue{border-color:#28bde9;text-align:left}.team-box.red{border-color:#f05b82;text-align:right}
+  .team-name{font-size:11px;font-weight:900;letter-spacing:.12em}.team-score{font-size:22px;font-weight:900}.team-box.blue .team-name,.team-box.blue .team-score{color:var(--cyan)}.team-box.red .team-name,.team-box.red .team-score{color:var(--pink)}
+  .timer{font-size:clamp(22px,4vw,34px);font-weight:900;color:var(--yellow);text-align:center;min-width:82px;text-shadow:2px 2px #704d25}
+  .stage{max-width:960px;margin:0 auto;border:4px solid #526783;box-shadow:0 8px 0 #0a101a,0 0 0 3px #101b2c;background:#080e18;line-height:0;position:relative;overflow:hidden}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;image-rendering:pixelated;image-rendering:crisp-edges}
+  .game-footer{max-width:960px;margin:13px auto 0;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;color:#aabbd0;font-size:11px}
+  .health-roster{max-width:960px;margin:12px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .health-card{background:#152236;border:1px solid #3c526f;padding:7px 8px;min-width:0;font-size:10px}
+  .health-card.blue{border-color:#238bb3}.health-card.red{border-color:#b44969}
+  .health-head{display:flex;justify-content:space-between;gap:5px;margin-bottom:5px;white-space:nowrap;overflow:hidden}
+  .health-head b{overflow:hidden;text-overflow:ellipsis}.health-value{color:#dce8f7;font-variant-numeric:tabular-nums}
+  .health-bar{height:7px;background:#09121f;border:1px solid #394d66;overflow:hidden}.health-fill{height:100%;background:#61e08a;transition:width .12s}.health-fill.mid{background:#ffd15c}.health-fill.low{background:#ff617e}
+  .music-button{padding:7px 10px;font-size:10px}
+  .spectator-note{color:#ffe47a;font-weight:900}
+  .skill-label{color:var(--yellow);font-weight:900}
+  .leader-strip{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px;font-size:10px;color:#9eb0c7}
+  .leader-strip span{background:#182438;border:1px solid #394d69;padding:5px 8px}
+  .result-panel{max-width:760px;text-align:center}
+  .result-panel h2{font-size:clamp(30px,6vw,48px);color:var(--yellow);margin:0 0 10px}
+  .result-panel p{color:#c1d0e3;line-height:1.7}
+  .winner{font-size:18px;color:var(--cyan)!important;font-weight:900}
+  .result-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+  .result-team{background:#121d2e;border:2px solid #425570;padding:12px}.result-team h3{margin:0 0 8px;font-size:13px}.result-team.blue h3{color:var(--cyan)}.result-team.red h3{color:var(--pink)}
+  .result-list{list-style:none;padding:0;margin:0;text-align:left;font-size:11px;line-height:2;color:#dbe5f2}
+  .result-list li{display:flex;justify-content:space-between;border-bottom:1px solid #293a52;gap:10px}
+  .result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#101a29;border:2px solid var(--yellow);color:#fff;padding:10px 14px;font-size:12px;z-index:10;box-shadow:0 4px 0 #070b12;max-width:90vw;text-align:center}
+  @media(max-width:650px){.modes{grid-template-columns:1fr}.mode-button{min-height:58px}.controls{grid-template-columns:1fr}.hud{grid-template-columns:1fr auto 1fr;gap:5px}.team-box{padding:7px}.team-score{font-size:17px}.team-name{font-size:9px}.timer{min-width:55px}.result-columns{grid-template-columns:1fr}.screen{padding:12px}.health-roster{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<section id="menu" class="screen">
+  <div class="panel">
+    <h1 class="logo">PINTAZO!<span>ARENA</span></h1>
+    <p class="tagline">4 VS 4 · ¡PINTA EL MAPA!<br>Corre, apunta, dispara pintura y conquista el escenario.</p>
+    <div class="modes">
+      <button id="localBtn" class="mode-button primary">PARTIDA LOCAL<small>En el mismo ordenador</small></button>
+      <button id="hostBtn" class="mode-button">CREAR SALA ONLINE<small>Invita hasta 7 personas</small></button>
+      <button id="showJoinBtn" class="mode-button pink">UNIRSE ONLINE<small>Entra con un código</small></button>
+    </div>
+    <div class="options">
+      <label for="localCount">Jugadores humanos locales:</label>
+      <select id="localCount"><option value="1">1 jugador + bots</option><option value="2" selected>2 jugadores + bots</option><option value="4">4 jugadores + bots</option><option value="8">8 jugadores + bots</option></select>
+      <span>La partida siempre será 4 contra 4.</span>
+    </div>
+    <div id="joinBox" class="hidden">
+      <div class="join-row"><input id="roomInput" placeholder="Pega aquí el código de sala" maxlength="100" autocomplete="off"><button id="joinBtn" class="primary">CONECTAR</button></div>
+    </div>
+    <div class="controls">
+      <div><b style="color:var(--cyan)">JUGADOR 1</b><br><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> mover · <span class="key">↑</span><span class="key">←</span><span class="key">↓</span><span class="key">→</span> apuntar<br><span class="key">ESPACIO</span> pintar · <span class="key">E</span> habilidad</div>
+      <div><b style="color:var(--pink)">JUGADOR 2</b><br><span class="key">I</span><span class="key">J</span><span class="key">K</span><span class="key">L</span> mover · <span class="key">T</span><span class="key">F</span><span class="key">G</span><span class="key">H</span> apuntar<br><span class="key">Y</span> pintar · <span class="key">U</span> habilidad</div>
+      <div><b>MANDOS</b><br>Jugadores 3–8: mando conectado. Stick izquierdo mueve, cruceta o stick derecho apunta, A pinta y B usa la habilidad.</div>
+      <div><b>OBJETIVO</b><br>Pinta más casillas que los demás. Cada 35 puntos ganados desbloqueas una habilidad. ¡Al acabar el tiempo gana quien tenga más territorio!</div>
+    </div>
+    <p class="note">Mapas grandes de 90×60 · cámara dinámica · bots · paintball · Pixel art</p>
+  </div>
+</section>
+
+<section id="lobby" class="screen hidden">
+  <div class="panel lobby-panel">
+    <h2 id="lobbyTitle">SALA ONLINE</h2>
+    <p id="lobbyMessage" class="lobby-status">Preparando conexión...</p>
+    <div id="roomCode" class="room-code hidden"></div>
+    <div class="lobby-actions">
+      <button id="copyRoomBtn" class="hidden">COPIAR CÓDIGO</button>
+      <button id="startOnlineBtn" class="primary hidden">EMPEZAR PARTIDA</button>
+      <button id="backLobbyBtn">VOLVER</button>
+    </div>
+    <p class="note">Comparte el código con tus amigos. El anfitrión inicia la partida cuando estén listos.</p>
+  </div>
+</section>
+
+<section id="game" class="hidden">
+  <div class="game-shell">
+    <div class="hud">
+      <div class="team-box blue"><div class="team-name">EQUIPO AZUL</div><div id="blueScore" class="team-score">0%</div></div>
+      <div id="timer" class="timer">2:00</div>
+      <div class="team-box red"><div class="team-name">EQUIPO ROSA</div><div id="redScore" class="team-score">0%</div></div>
+    </div>
+    <div class="stage"><canvas id="gameCanvas" width="960" height="600" aria-label="Partida de PINTAZO ARENA"></canvas></div>
+    <div class="game-footer"><span id="playerInfo">Jugador 1 · Azul</span><span class="skill-label" id="skillInfo">Habilidad: gana 35 puntos</span><span id="spectatorInfo" class="spectator-note"></span><button id="musicBtn" class="music-button">♫ MÚSICA: ON</button><span id="netInfo">LOCAL</span></div>
+    <div id="healthRoster" class="health-roster"></div>
+    <div id="leaderStrip" class="leader-strip"></div>
+  </div>
+</section>
+
+<section id="results" class="screen hidden">
+  <div class="panel result-panel">
+    <h2>¡FIN DE PARTIDA!</h2>
+    <p id="winnerLine" class="winner">¡Victoria!</p>
+    <p id="resultSummary"></p>
+    <div class="result-columns">
+      <div class="result-team blue"><h3>EQUIPO AZUL</h3><ul id="blueResults" class="result-list"></ul></div>
+      <div class="result-team red"><h3>EQUIPO ROSA</h3><ul id="redResults" class="result-list"></ul></div>
+    </div>
+    <div class="result-actions"><button id="againBtn" class="primary">VOLVER AL MENÚ</button></div>
+    <p class="note">La puntuación final se calcula según el territorio que cada jugador controla al terminar.</p>
+  </div>
+</section>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+'use strict';
+
+const W=90,H=60,TILE=24,DURATION=120,MAX_PLAYERS=8;
+const WORLD_W=W*TILE,WORLD_H=H*TILE;
+const TEAM_COLORS=['#35caff','#ff648b'];
+const PLAYER_COLORS=['#4ce0ff','#7aa8ff','#2e9fe0','#9bdcff','#ff648b','#ff9ab3','#e54375','#ffc0d0'];
+const SKILLS=['CHORRO XL','TURBO','ESCUDO'];
+const $=id=>document.getElementById(id);
+const screens=['menu','lobby','game','results'];
+const canvas=$('gameCanvas'),ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+let world=null,mode='local',localHumanSlots=[0,4],mySlot=0,localPadSlots=new Map();
+let peer=null,hostConnections=new Map(),hostReservations=new Set(),hostStarted=false,hostRoomId='',clientConn=null,netInput={};
+let lastFrame=0,lastSnapshot=0,lastClientInput=0,toastTimer=null,rafId=0;
+let cameraX=0,cameraY=0,audioCtx=null,musicEnabled=true,musicTimer=null,musicStep=0;
+const keys=new Set();
+
+function showScreen(name){screens.forEach(s=>$(s).classList.toggle('hidden',s!==name));}
+function toast(message){const el=$('toast');el.textContent=message;el.classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add('hidden'),2600);}
+function setLobby(message){$('lobbyMessage').textContent=message;}
+function randomInt(n){return Math.floor(Math.random()*n);}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function isTextEntry(){const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT');}
+
+window.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k))e.preventDefault();
+  if(!isTextEntry())keys.add(k);
+});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener('blur',()=>keys.clear());
+
+function makeMap(){
+  const map=new Uint8Array(W*H);
+  for(let x=0;x<W;x++){map[x]=1;map[(H-1)*W+x]=1;}
+  for(let y=0;y<H;y++){map[y*W]=1;map[y*W+W-1]=1;}
+  const styles=[
+    {name:'BARRIO PIXEL',kind:0},
+    {name:'FÁBRICA DE COLOR',kind:1},
+    {name:'ISLAS SALPICADAS',kind:2},
+    {name:'LABERINTO LOCO',kind:3},
+    {name:'PLAZA NEÓN',kind:4},
+    {name:'PARQUE DE TINTA',kind:5}
+  ];
+  const style=styles[randomInt(styles.length)];
+  const block=(x,y,w,h)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(xx>1&&yy>1&&xx<W-2&&yy<H-2)map[yy*W+xx]=1;};
+  if(style.kind===0){
+    for(let i=0;i<95;i++){const x=5+randomInt(W-10),y=4+randomInt(H-8);block(x,y,1+randomInt(3),1+randomInt(3));}
+    for(let x=12;x<W-12;x+=15)block(x,Math.floor(H/2)-1,3,2);
+  }else if(style.kind===1){
+    for(let x=12;x<W-10;x+=12){const gap=5+randomInt(H-10);for(let y=3;y<H-3;y++)if(Math.abs(y-gap)>3)map[y*W+x]=1;}
+    for(let i=0;i<70;i++)block(5+randomInt(W-10),4+randomInt(H-8),1+randomInt(2),1+randomInt(3));
+  }else if(style.kind===2){
+    for(let i=0;i<48;i++){const x=5+randomInt(W-10),y=4+randomInt(H-8);block(x,y,2+randomInt(4),1+randomInt(3));}
+    for(let i=0;i<8;i++){const x=15+randomInt(W-30),y=8+randomInt(H-16);block(x,y,3+randomInt(4),2+randomInt(3));}
+  }else if(style.kind===3){
+    for(let x=8;x<W-5;x+=7){const gap=3+randomInt(H-6);for(let y=2;y<H-2;y++)if(Math.abs(y-gap)>3)block(x,y,1,1);}
+    for(let i=0;i<45;i++)block(5+randomInt(W-10),4+randomInt(H-8),2,1);
+  }else if(style.kind===4){
+    for(let x=10;x<W-8;x+=10){block(x,7,2,7);block(x,H-14,2,7);}
+    block(Math.floor(W/2)-4,Math.floor(H/2)-4,8,8);
+    for(let i=0;i<35;i++)block(5+randomInt(W-10),4+randomInt(H-8),1+randomInt(2),1+randomInt(2));
+  }else{
+    for(let i=0;i<32;i++){const x=5+randomInt(W-10),y=5+randomInt(H-10);block(x,y,2+randomInt(3),2+randomInt(2));}
+    for(let x=14;x<W-12;x+=18){block(x,12,2,7);block(x+7,H-20,2,7);}
+  }
+  // Corredores de aparición despejados en ambos extremos y una ruta central.
+  const cy=Math.floor(H/2);
+  for(let y=cy-8;y<=cy+8;y++)for(let x=2;x<=11;x++)map[y*W+x]=0;
+  for(let y=cy-8;y<=cy+8;y++)for(let x=W-12;x<W-2;x++)map[y*W+x]=0;
+  for(let y=cy-2;y<=cy+2;y++)for(let x=12;x<W-12;x++)if(x%9!==0)map[y*W+x]=0;
+  return {map,mapName:style.name};
+}
+function spawnFor(slot){
+  const blue=slot<4,local=slot%4,centerY=WORLD_H/2;
+  const x=blue?125+Math.floor(local/2)*42:WORLD_W-125-Math.floor(local/2)*42;
+  const y=centerY+(local%2?82:-82)+(Math.floor(local/2)?-35:35);
+  return {x,y};
+}
+function createPlayers(humanSlots=[]){
+  const humans=new Set(humanSlots);
+  return Array.from({length:MAX_PLAYERS},(_,slot)=>{
+    const pos=spawnFor(slot);
+    return {slot,team:slot<4?0:1,x:pos.x,y:pos.y,aim:slot<4?{x:1,y:0}:{x:-1,y:0},cooldown:0,earned:0,charges:0,nextUnlock:35,unlocks:0,activePower:'',powerUntil:0,shieldUntil:0,abilityDown:false,health:100,alive:true,respawnAt:0,invulnerableUntil:Date.now()+900,kills:0,deaths:0,bot:!humans.has(slot),botMove:0,botAim:0,botPaint:0,botDir:{x:0,y:0},territory:0,name:(slot<4?'AZUL ':'ROSA ')+(slot%4+1)};
+  });
+}
+function createWorld(humanSlots=[]){
+  const generated=makeMap();
+  return {map:generated.map,paint:new Uint8Array(W*H),projectiles:[],mapName:generated.mapName,players:createPlayers(humanSlots),timeLeft:DURATION,ended:false,startedAt:Date.now()};
+}
+
+function tileBlocked(tx,ty){if(!world||tx<0||ty<0||tx>=W||ty>=H)return true;return world.map[ty*W+tx]===1;}
+function blockedAt(x,y){const r=7;return tileBlocked(Math.floor((x-r)/TILE),Math.floor((y-r)/TILE))||tileBlocked(Math.floor((x+r)/TILE),Math.floor((y-r)/TILE))||tileBlocked(Math.floor((x-r)/TILE),Math.floor((y+r)/TILE))||tileBlocked(Math.floor((x+r)/TILE),Math.floor((y+r)/TILE));}
+function movePlayer(p,input,dt){
+  if(!p.alive)return;
+  let mx=input.mx||0,my=input.my||0;const len=Math.hypot(mx,my);if(len>1){mx/=len;my/=len;}
+  const speed=(p.activePower==='TURBO'&&p.powerUntil>Date.now()?225:150);
+  const nx=p.x+mx*speed*dt,ny=p.y+my*speed*dt;
+  if(!blockedAt(nx,p.y))p.x=nx;
+  if(!blockedAt(p.x,ny))p.y=ny;
+  p.x=clamp(p.x,10,WORLD_W-10);p.y=clamp(p.y,10,WORLD_H-10);
+  if(input.ax||input.ay){if(Math.abs(input.ax)>Math.abs(input.ay))p.aim={x:Math.sign(input.ax),y:0};else p.aim={x:0,y:Math.sign(input.ay)};}
+}
+function paintCell(p,tx,ty){
+  if(tx<1||ty<1||tx>=W-1||ty>=H-1)return;
+  const idx=ty*W+tx;if(world.map[idx])return;
+  const previous=world.paint[idx];
+  if(previous===p.slot+1)return;
+  if(previous){const old=world.players[previous-1];if(old&&old.shieldUntil>Date.now())return;}
+  world.paint[idx]=p.slot+1;p.earned++;
+  while(p.earned>=p.nextUnlock){p.charges++;p.unlocks++;p.nextUnlock+=35;toast(p.name+' desbloqueó '+SKILLS[(p.unlocks-1)%SKILLS.length]+' · pulsa su tecla de habilidad');}
+}
+function firePaint(p){
+  if(!p.alive)return;
+  const dir=p.aim||{x:1,y:0};
+  const radius=p.activePower==='CHORRO XL'&&p.powerUntil>Date.now()?2:1;
+  const length=radius===2?8:6;
+  const px=Math.floor(p.x/TILE),py=Math.floor(p.y/TILE);
+  const side={x:-dir.y,y:dir.x};
+  for(let step=1;step<=length;step++){
+    const spread=step<3?0:radius;
+    for(let lateral=-spread;lateral<=spread;lateral++){
+      paintCell(p,px+dir.x*step+side.x*lateral,py+dir.y*step+side.y*lateral);
+    }
+  }
+  // Una salpicadura pequeña delante del jugador.
+  paintCell(p,px+dir.x,py+dir.y);
+  // Proyectil visible: también puede alcanzar a rivales y bajarles la vida.
+  world.projectiles.push({x:p.x+dir.x*18,y:p.y+dir.y*18,vx:dir.x*470,vy:dir.y*470,owner:p.slot,life:1.25});
+}
+function activateAbility(p){
+  if(p.charges<=0)return;
+  const skill=SKILLS[p.unlocks?((p.unlocks-1)%SKILLS.length):0];
+  p.charges--;p.activePower=skill;p.powerUntil=Date.now()+6500;
+  if(skill==='ESCUDO')p.shieldUntil=Date.now()+6500;
+  toast(p.name+' activa '+skill+'!');
+}
+function processInput(p,input,dt){
+  if(!p||p.bot||!p.alive)return;
+  movePlayer(p,input,dt);
+  if(input.paint){p.cooldown-=dt;if(p.cooldown<=0){firePaint(p);p.cooldown=.24;}}
+  else p.cooldown=Math.max(0,p.cooldown-dt);
+  if(input.ability&&!p.abilityDown)activateAbility(p);
+  p.abilityDown=!!input.ability;
+  if(p.powerUntil<Date.now())p.activePower='';
+  if(p.shieldUntil<Date.now())p.shieldUntil=0;
+}
+function botInput(p,dt){
+  if(!p.alive)return;
+  p.botMove-=dt;p.botPaint-=dt;p.botAim-=dt;
+  if(p.botMove<=0){const dirs=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1},{x:.7,y:.7},{x:-.7,y:.7},{x:.7,y:-.7},{x:-.7,y:-.7}];p.botDir=dirs[randomInt(dirs.length)];p.botMove=.7+Math.random()*1.5;}
+  if(blockedAt(p.x+p.botDir.x*18,p.y+p.botDir.y*18)){p.botMove=0;p.botDir={x:-p.botDir.x,y:-p.botDir.y};}
+  if(p.botAim<=0){const d=[{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}][randomInt(4)];p.aim=d;p.botAim=.55+Math.random()*.7;}
+  if(p.botPaint<=0){p.cooldown=0;firePaint(p);p.botPaint=.34+Math.random()*.35;}
+  movePlayer(p,{mx:p.botDir.x,my:p.botDir.y},dt);
+  if(p.powerUntil<Date.now())p.activePower='';
+}
+function updateProjectiles(dt){
+  if(!world.projectiles)world.projectiles=[];
+  const keep=[];
+  for(const shot of world.projectiles){
+    shot.x+=shot.vx*dt;shot.y+=shot.vy*dt;shot.life-=dt;
+    if(shot.life<=0||shot.x<0||shot.y<0||shot.x>=WORLD_W||shot.y>=WORLD_H)continue;
+    const tx=Math.floor(shot.x/TILE),ty=Math.floor(shot.y/TILE);
+    if(tileBlocked(tx,ty))continue;
+    let hit=false;
+    for(const target of world.players){
+      if(target.slot===shot.owner||target.team===world.players[shot.owner]?.team||!target.alive)continue;
+      if(Math.hypot(target.x-shot.x,target.y-shot.y)<14){
+        hit=true;
+        if(target.invulnerableUntil>Date.now())break;
+        if(target.shieldUntil>Date.now())break;
+        target.health=Math.max(0,target.health-34);playTone(185,.11,'sawtooth',.035);
+        if(target.health<=0){playTone(92,.22,'square',.045);
+          target.alive=false;target.deaths++;target.respawnAt=Date.now()+3000;
+          const attacker=world.players[shot.owner];if(attacker)attacker.kills++;
+        }
+        break;
+      }
+    }
+    if(!hit)keep.push(shot);
+  }
+  world.projectiles=keep;
+}
+function updateWorld(dt,inputs){
+  if(!world||world.ended)return;
+  world.timeLeft=Math.max(0,world.timeLeft-dt);
+  for(const p of world.players){
+    if(!p.alive){
+      if(Date.now()>=p.respawnAt){const pos=spawnFor(p.slot);p.x=pos.x;p.y=pos.y;p.health=100;p.alive=true;p.invulnerableUntil=Date.now()+1100;p.cooldown=0;p.aim=p.team===0?{x:1,y:0}:{x:-1,y:0};}
+      continue;
+    }
+    if(p.bot)botInput(p,dt);else processInput(p,inputs[p.slot]||{},dt);
+  }
+  updateProjectiles(dt);
+  if(world.timeLeft<=0){world.ended=true;finishMatch();}
+}
+function getKeyInput(player){
+  if(player===0){return {mx:(keys.has('d')?1:0)-(keys.has('a')?1:0),my:(keys.has('s')?1:0)-(keys.has('w')?1:0),ax:(keys.has('arrowright')?1:0)-(keys.has('arrowleft')?1:0),ay:(keys.has('arrowdown')?1:0)-(keys.has('arrowup')?1:0),paint:keys.has(' '),ability:keys.has('e')};}
+  return {mx:(keys.has('l')?1:0)-(keys.has('j')?1:0),my:(keys.has('k')?1:0)-(keys.has('i')?1:0),ax:(keys.has('h')?1:0)-(keys.has('f')?1:0),ay:(keys.has('g')?1:0)-(keys.has('t')?1:0),paint:keys.has('y'),ability:keys.has('u')};
+}
+function getPadInput(index){
+  const gp=navigator.getGamepads?navigator.getGamepads()[index]:null;if(!gp)return null;
+  let mx=gp.axes[0]||0,my=gp.axes[1]||0;if(Math.abs(mx)<.22)mx=0;if(Math.abs(my)<.22)my=0;
+  let ax=0,ay=0;const rx=gp.axes[2]||0,ry=gp.axes[3]||0;
+  if(Math.abs(rx)>.38||Math.abs(ry)>.38){if(Math.abs(rx)>Math.abs(ry))ax=Math.sign(rx);else ay=Math.sign(ry);}
+  else {if(gp.buttons[12]?.pressed)ay=-1;if(gp.buttons[13]?.pressed)ay=1;if(gp.buttons[14]?.pressed)ax=-1;if(gp.buttons[15]?.pressed)ax=1;}
+  return {mx,my,ax,ay,paint:!!gp.buttons[0]?.pressed,ability:!!gp.buttons[1]?.pressed};
+}
+function localInputs(){
+  const inputs={};
+  if(localHumanSlots.includes(0))inputs[0]=getKeyInput(0);
+  if(localHumanSlots.includes(4))inputs[4]=getKeyInput(1);
+  for(const [pad,slot] of localPadSlots.entries()){const value=getPadInput(pad);if(value)inputs[slot]=value;}
+  return inputs;
+}
+function assignLocalHumans(count){
+  const slots=[0];if(count>=2)slots.push(4);
+  const gamepads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean);
+  const padSlots=[1,5,2,6,3,7];localPadSlots.clear();
+  let wanted=Math.max(0,count-2);
+  for(let i=0;i<Math.min(wanted,gamepads.length,padSlots.length);i++){localPadSlots.set(gamepads[i].index,padSlots[i]);slots.push(padSlots[i]);}
+  localHumanSlots=slots;
+  if(count>2&&gamepads.length<wanted)toast('Conecta '+(wanted-gamepads.length)+' mando(s) más. Los huecos restantes serán bots.');
+}
+
+function countScores(){
+  const scores=Array(MAX_PLAYERS).fill(0);let blue=0,red=0;
+  if(!world)return {scores,blue,red};
+  for(const id of world.paint){if(id>0){scores[id-1]++;if(id<=4)blue++;else red++;}}
+  world.players.forEach(p=>p.territory=scores[p.slot]);
+  return {scores,blue,red};
+}
+function drawMap(){
+  const left=Math.max(0,Math.floor(cameraX/TILE)-1),right=Math.min(W-1,Math.ceil((cameraX+canvas.width)/TILE)+1);
+  const top=Math.max(0,Math.floor(cameraY/TILE)-1),bottom=Math.min(H-1,Math.ceil((cameraY+canvas.height)/TILE)+1);
+  ctx.fillStyle='#132237';ctx.fillRect(cameraX,cameraY,canvas.width,canvas.height);
+  for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
+    const idx=y*W+x,px=x*TILE,py=y*TILE;
+    if(world.map[idx]){
+      ctx.fillStyle='#293e57';ctx.fillRect(px,py,TILE,TILE);
+      ctx.fillStyle='#526e8e';ctx.fillRect(px+2,py+2,TILE-4,5);
+      ctx.fillStyle='#203149';ctx.fillRect(px+3,py+8,TILE-6,TILE-11);
+      ctx.fillStyle='#7890aa';ctx.fillRect(px+4,py+TILE-5,5,2);ctx.fillRect(px+TILE-9,py+TILE-5,5,2);
+      ctx.fillStyle='rgba(8,15,27,.28)';ctx.fillRect(px+TILE-3,py+4,3,TILE-4);
+    }else{
+      ctx.fillStyle=((x+y)%2===0)?'#1a2c43':'#1d3149';ctx.fillRect(px,py,TILE,TILE);
+      ctx.fillStyle='rgba(112,153,190,.09)';ctx.fillRect(px+2,py+2,TILE-4,1);
+      if((x*7+y*11)%13===0){ctx.fillStyle='#304761';ctx.fillRect(px+7,py+8,3,3);ctx.fillRect(px+16,py+15,2,2);}
+      if((x*13+y*5)%37===0){ctx.fillStyle='rgba(91,132,165,.35)';ctx.fillRect(px+4,py+18,5,2);}
+      const owner=world.paint[idx];if(owner){
+        const player=world.players[owner-1],c=player?TEAM_COLORS[player.team]:'#fff';
+        ctx.fillStyle=c;ctx.globalAlpha=.76;ctx.fillRect(px+1,py+1,TILE-2,TILE-2);ctx.globalAlpha=1;
+        ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(px+4,py+4,7,3);ctx.fillRect(px+15,py+14,3,3);
+        ctx.fillStyle='rgba(8,15,27,.13)';ctx.fillRect(px+1,py+TILE-4,TILE-2,3);
+      }
+    }
+  }
+}
+function drawPaintballGun(p,x,y){
+  const angle=Math.atan2(p.aim.y,p.aim.x);
+  ctx.save();ctx.translate(x,y+1);ctx.rotate(angle);
+  // Brazos y empuñadura.
+  ctx.fillStyle=p.team===0?'#b8eaff':'#ffd0dc';ctx.fillRect(1,-5,9,4);ctx.fillRect(1,3,9,4);
+  // Cañón, cuerpo y depósito de bolas de pintura.
+  ctx.fillStyle='#101a2b';ctx.fillRect(4,-4,17,8);
+  ctx.fillStyle='#71859c';ctx.fillRect(8,-3,13,2);ctx.fillRect(18,-2,7,4);
+  ctx.fillStyle='#e7eef7';ctx.fillRect(23,-2,3,4);
+  ctx.fillStyle=p.team===0?'#16a8dc':'#dd4772';ctx.fillRect(7,-7,11,4);
+  ctx.fillStyle='#17243a';ctx.fillRect(9,-10,8,4);
+  ctx.fillStyle=p.team===0?'#58dfff':'#ff82a4';ctx.fillRect(10,-9,3,2);ctx.fillRect(14,-9,2,2);
+  ctx.fillStyle='#d5e0ec';ctx.fillRect(10,4,4,7);ctx.fillStyle='#263a52';ctx.fillRect(9,9,6,2);
+  ctx.restore();
+}
+function drawPlayer(p){
+  const x=Math.round(p.x),y=Math.round(p.y),color=TEAM_COLORS[p.team];
+  if(!p.alive)return;
+  ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(x-9,y+8,20,5);
+  if(p.invulnerableUntil>Date.now()&&Math.floor(Date.now()/90)%2===0)ctx.globalAlpha=.48;
+  if(p.shieldUntil>Date.now()){ctx.strokeStyle='#fff2a1';ctx.lineWidth=3;ctx.strokeRect(x-14,y-15,28,30);ctx.fillStyle='rgba(255,242,161,.12)';ctx.fillRect(x-13,y-14,26,28);}
+  // Mochila y traje pixelado.
+  ctx.fillStyle='#17243a';ctx.fillRect(x-10,y-8,5,15);
+  ctx.fillStyle=color;ctx.fillRect(x-7,y-9,14,17);ctx.fillRect(x-9,y-5,18,9);
+  ctx.fillStyle=p.team===0?'#d9faff':'#ffe1e9';ctx.fillRect(x-6,y-14,12,8);
+  ctx.fillStyle='#172033';ctx.fillRect(x+(p.aim.x*3)-2,y-11+(p.aim.y*1),2,2);
+  ctx.fillStyle='#0c1522';ctx.fillRect(x-6,y+7,4,4);ctx.fillRect(x+3,y+7,4,4);
+  drawPaintballGun(p,x,y);
+  ctx.globalAlpha=1;
+  // Barra de vida individual sobre cada jugador.
+  ctx.fillStyle='#07111d';ctx.fillRect(x-14,y-23,28,5);
+  ctx.fillStyle=p.health>55?'#62e28c':p.health>25?'#ffd15c':'#ff5b78';ctx.fillRect(x-13,y-22,Math.max(0,26*p.health/100),3);
+  ctx.fillStyle='#fff';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('P'+(p.slot+1),x,y-27);
+  if(p.charges>0){ctx.fillStyle='#ffe47a';ctx.fillRect(x-3,y-31,6,3);}
+}
+function drawProjectiles(){
+  for(const b of (world.projectiles||[])){
+    const owner=world.players[b.owner],c=owner?TEAM_COLORS[owner.team]:'#fff';
+    ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(Math.round(b.x-4),Math.round(b.y+4),9,3);
+    ctx.fillStyle='#fff';ctx.fillRect(Math.round(b.x-4),Math.round(b.y-4),8,8);
+    ctx.fillStyle=c;ctx.fillRect(Math.round(b.x-3),Math.round(b.y-3),6,6);
+    ctx.fillStyle='rgba(255,255,255,.8)';ctx.fillRect(Math.round(b.x-2),Math.round(b.y-2),2,2);
+  }
+}
+function updateCamera(dt){
+  if(!world)return;
+  let target=world.players[mySlot];
+  if(!target||!target.alive){
+    const team=target?target.team:0;
+    target=world.players.filter(p=>p.team===team&&p.alive).sort((a,b)=>Math.hypot(a.x-(target?.x||WORLD_W/2),a.y-(target?.y||WORLD_H/2))-Math.hypot(b.x-(target?.x||WORLD_W/2),b.y-(target?.y||WORLD_H/2)))[0];
+  }
+  const wantedX=target?target.x-canvas.width/2:WORLD_W/2-canvas.width/2;
+  const wantedY=target?target.y-canvas.height/2:WORLD_H/2-canvas.height/2;
+  const maxX=Math.max(0,WORLD_W-canvas.width),maxY=Math.max(0,WORLD_H-canvas.height);
+  const smooth=1-Math.pow(.001,Math.max(0,dt));
+  cameraX=clamp(cameraX+(clamp(wantedX,0,maxX)-cameraX)*smooth,0,maxX);
+  cameraY=clamp(cameraY+(clamp(wantedY,0,maxY)-cameraY)*smooth,0,maxY);
+}
+function drawGame(){
+  if(!world)return;
+  ctx.save();ctx.translate(-Math.round(cameraX),-Math.round(cameraY));
+  drawMap();drawProjectiles();
+  for(const p of world.players)drawPlayer(p);
+  ctx.restore();
+  // HUD integrado en la pantalla, no en el mundo.
+  ctx.fillStyle='rgba(7,13,22,.78)';ctx.fillRect(0,0,canvas.width,25);
+  ctx.fillStyle='#b9c9dd';ctx.font='bold 11px monospace';ctx.textAlign='left';ctx.fillText(world.mapName+' · '+W+'×'+H+' CASILLAS',12,17);
+  ctx.textAlign='right';ctx.fillText('PINTURA: '+countPaintedPercent()+'%',948,17);
+  const me=world.players[mySlot];
+  const skill=me?`Habilidad ${me.charges} carga(s) · ${me.earned}/${me.nextUnlock} puntos para la siguiente`:'Pinta para desbloquear habilidades';
+  $('skillInfo').textContent=me?(me.charges?`HABILIDAD LISTA (${me.charges}) · ${me.earned}/${me.nextUnlock}`:skill):'PINTA PARA DESBLOQUEAR HABILIDADES';
+  if(me){$('playerInfo').textContent=me.name+' · '+(me.team===0?'AZUL':'ROSA')+' · '+me.territory+' casillas · '+me.kills+' KOs';}
+  const sc=countScores();
+  $('blueScore').textContent=Math.round(sc.blue/(W*H)*100)+'%';$('redScore').textContent=Math.round(sc.red/(W*H)*100)+'%';
+  $('timer').textContent=Math.floor(world.timeLeft/60)+':'+String(Math.ceil(world.timeLeft%60)).padStart(2,'0');
+  const strip=$('leaderStrip');const order=world.players.slice().sort((a,b)=>b.territory-a.territory).slice(0,4);
+  strip.replaceChildren();for(const p of order){const span=document.createElement('span');span.textContent=p.name+' '+p.territory;span.style.borderColor=TEAM_COLORS[p.team];strip.appendChild(span);}
+  // Ocho barras de salud persistentes en el HUD.
+  const roster=$('healthRoster');
+  if(roster.childElementCount!==MAX_PLAYERS){
+    roster.replaceChildren();
+    for(const p of world.players){
+      const card=document.createElement('div');card.className='health-card '+(p.team===0?'blue':'red');card.dataset.slot=p.slot;
+      const head=document.createElement('div');head.className='health-head';
+      const label=document.createElement('b');const value=document.createElement('span');value.className='health-value';head.append(label,value);
+      const bar=document.createElement('div');bar.className='health-bar';const fill=document.createElement('div');fill.className='health-fill';bar.append(fill);
+      card.append(head,bar);roster.append(card);
+    }
+  }
+  for(const p of world.players){
+    const card=roster.children[p.slot];if(!card)continue;
+    card.className='health-card '+(p.team===0?'blue':'red');
+    card.children[0].children[0].textContent=p.name+(p.bot?' · BOT':'');
+    card.children[0].children[1].textContent=p.alive?p.health+' HP':('ESPECTADOR '+Math.max(0,Math.ceil((p.respawnAt-Date.now())/1000))+'s');
+    const fill=card.children[1].children[0];fill.style.width=(p.alive?p.health:0)+'%';fill.className='health-fill'+(p.health<=25?' low':p.health<=55?' mid':'');
+  }
+  if(me&&!me.alive){
+    const remaining=Math.max(0,(me.respawnAt-Date.now())/1000);
+    $('spectatorInfo').textContent='ESPECTADOR · REAPARECES EN '+Math.ceil(remaining)+'s';
+    ctx.fillStyle='rgba(5,10,19,.72)';ctx.fillRect(250,260,460,80);
+    ctx.strokeStyle='#ffe47a';ctx.lineWidth=2;ctx.strokeRect(250,260,460,80);
+    ctx.fillStyle='#ffe47a';ctx.font='bold 24px monospace';ctx.textAlign='center';ctx.fillText('MODO ESPECTADOR',480,292);
+    ctx.fillStyle='#fff';ctx.font='bold 16px monospace';ctx.fillText('REAPARECES EN '+Math.ceil(remaining)+'s',480,320);
+  }else $('spectatorInfo').textContent='';
+}
+function countPaintedPercent(){let n=0;for(const c of world.paint)if(c)n++;return Math.round(n/(W*H)*100);}
+function snapshot(){return {map:Array.from(world.map),paint:Array.from(world.paint),projectiles:(world.projectiles||[]).map(b=>({...b})),mapName:world.mapName,timeLeft:world.timeLeft,ended:world.ended,players:world.players.map(p=>({...p,aim:{...p.aim},botDir:{...p.botDir}}))};}
+function applySnapshot(s){
+  if(!s||!Array.isArray(s.players))return;
+  if(!world||world.mapName!==s.mapName||world.players.length!==s.players.length){world={map:Uint8Array.from(s.map),paint:Uint8Array.from(s.paint),projectiles:s.projectiles||[],mapName:s.mapName,timeLeft:s.timeLeft,ended:s.ended,players:s.players,startedAt:Date.now()};}
+  else{world.map=Uint8Array.from(s.map);world.paint=Uint8Array.from(s.paint);world.projectiles=s.projectiles||[];world.mapName=s.mapName;world.timeLeft=s.timeLeft;world.ended=s.ended;world.players=s.players;}
+}
+
+function finishMatch(){
+  if(!world)return;stopMusic();
+  const {scores,blue,red}=countScores();
+  const sorted=world.players.slice().sort((a,b)=>scores[b.slot]-scores[a.slot]);
+  const best=sorted[0],blueName=blue>red?'EQUIPO AZUL':red>blue?'EQUIPO ROSA':'EMPATE';
+  $('winnerLine').textContent=best&&scores[best.slot]>0?'MVP: '+best.name+' · '+scores[best.slot]+' casillas':'¡Partida igualada!';
+  $('resultSummary').textContent=blueName+' domina el mapa. Azul: '+blue+' casillas · Rosa: '+red+' casillas.';
+  for(const [teamId,id] of [[0,'blueResults'],[1,'redResults']]){
+    const ul=$(id);ul.replaceChildren();
+    world.players.filter(p=>p.team===teamId).sort((a,b)=>scores[b.slot]-scores[a.slot]).forEach(p=>{
+      const li=document.createElement('li');const name=document.createElement('span'),score=document.createElement('b');name.textContent=p.name+(p.bot?' · BOT':'');score.textContent=scores[p.slot]+' casillas';li.append(name,score);ul.appendChild(li);
+    });
+  }
+  showScreen('results');
+  if(mode==='host')broadcast({type:'finish',state:snapshot()});
+}
+
+function frame(now){
+  const dt=lastFrame?Math.min((now-lastFrame)/1000,.05):0;lastFrame=now;
+  if(world&&!world.ended){
+    if(mode==='local')updateWorld(dt,localInputs());
+    else if(mode==='host'){
+      const inputs={0:getKeyInput(0)};
+      for(const [slot,record] of Object.entries(netInput))inputs[Number(slot)]=(Date.now()-record.at<250)?record.input:{};
+      updateWorld(dt,inputs);
+      if(now-lastSnapshot>100){broadcast({type:'state',state:snapshot()});lastSnapshot=now;}
+    }else if(mode==='client'){
+      if(now-lastClientInput>45&&clientConn&&clientConn.open){clientConn.send({type:'input',input:getKeyInput(0)});lastClientInput=now;}
+    }
+  }
+  if(world&&!world.ended&&!$('game').classList.contains('hidden'))updateCamera(dt);
+  if(!world||!world.ended){if(!$('game').classList.contains('hidden'))drawGame();}
+  rafId=requestAnimationFrame(frame);
+}
+rafId=requestAnimationFrame(frame);
+
+// Música chiptune original generada con Web Audio (sin archivos externos).
+const melody=[659,784,988,784,587,698,880,698,523,659,784,659,587,698,880,1046];
+function prepareAudio(){
+  try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();}catch(e){}
+}
+function startMusic(){
+  if(!musicEnabled)return;
+  try{
+    prepareAudio();
+    if(musicTimer)return;
+    musicStep=0;
+    musicTimer=setInterval(()=>{
+      if(!audioCtx||audioCtx.state!=='running'||!musicEnabled)return;
+      const now=audioCtx.currentTime,frequency=melody[musicStep%melody.length];
+      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type='square';osc.frequency.setValueAtTime(frequency,now);
+      gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.035,now+.012);gain.gain.exponentialRampToValueAtTime(.0001,now+.16);
+      osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+.17);
+      if(musicStep%4===0){const bass=audioCtx.createOscillator(),bg=audioCtx.createGain();bass.type='triangle';bass.frequency.setValueAtTime([110,146.83,130.81,98][Math.floor(musicStep/4)%4],now);bg.gain.setValueAtTime(.0001,now);bg.gain.exponentialRampToValueAtTime(.045,now+.015);bg.gain.exponentialRampToValueAtTime(.0001,now+.22);bass.connect(bg);bg.connect(audioCtx.destination);bass.start(now);bass.stop(now+.23);}
+      musicStep++;
+    },190);
+  }catch(err){console.warn('Audio no disponible:',err);}
+}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null;}}
+function toggleMusic(){musicEnabled=!musicEnabled;$('musicBtn').textContent=musicEnabled?'♫ MÚSICA: ON':'♫ MÚSICA: OFF';if(musicEnabled)startMusic();else stopMusic();}
+function playTone(freq,duration=.08,type='square',volume=.025){
+  if(!musicEnabled)return;
+  try{if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+duration);}catch(e){}
+}
+
+function beginLocal(){
+  mode='local';const count=Number($('localCount').value)||1;assignLocalHumans(count);world=createWorld(localHumanSlots);mySlot=0;hostStarted=false;cameraX=0;cameraY=0;startMusic();
+  $('netInfo').textContent='LOCAL · '+world.mapName;showScreen('game');toast('¡A pintar! Cada 35 casillas ganadas desbloqueas una habilidad.');
+}
+
+function loadPeerJS(){
+  if(window.Peer)return Promise.resolve();
+  if(window.peerLoadPromise)return window.peerLoadPromise;
+  window.peerLoadPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src='https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js';script.onload=()=>window.Peer?resolve():reject(new Error('No se pudo iniciar PeerJS'));script.onerror=()=>reject(new Error('No se pudo descargar PeerJS. Comprueba tu conexión.'));document.head.appendChild(script);
+  });return window.peerLoadPromise;
+}
+function peerError(err){console.error(err);toast('Error de conexión: '+(err&&err.type==='peer-unavailable'?'no se encontró esa sala':(err?.message||err?.type||'desconocido')));}
+function resetNetwork(){
+  try{for(const r of hostConnections.values())r.conn.close();}catch(e){}
+  hostConnections.clear();hostReservations.clear();netInput={};
+  try{if(clientConn)clientConn.close();if(peer)peer.destroy();}catch(e){}
+  peer=null;clientConn=null;hostStarted=false;hostRoomId='';
+}
+function sendTo(conn,msg){try{if(conn&&conn.open)conn.send(msg);}catch(e){console.warn('No se pudo enviar',e);}}
+function broadcast(msg){for(const r of hostConnections.values())sendTo(r.conn,msg);}
+function chooseHostSlot(){
+  for(let i=1;i<MAX_PLAYERS;i++){
+    if(!hostReservations.has(i)){
+      if(hostStarted&&world&&world.players[i]&&!world.players[i].bot)continue;
+      hostReservations.add(i);return i;
+    }
+  }
+  return -1;
+}
+function setupHostConnection(conn){
+  const slot=chooseHostSlot();
+  if(slot<0){conn.on('open',()=>sendTo(conn,{type:'full'}));conn.on('open',()=>setTimeout(()=>conn.close(),500));return;}
+  const record={conn,slot};hostConnections.set(conn.peer,record);
+  conn.on('open',()=>{
+    sendTo(conn,{type:'welcome',slot,players:hostConnections.size+1});
+    if(hostStarted&&world){world.players[slot].bot=false;world.players[slot].name='ONLINE '+(slot+1);sendTo(conn,{type:'start',state:snapshot(),slot});}
+    else{broadcast({type:'lobby',players:hostConnections.size+1});setLobby('Jugadores conectados: '+(hostConnections.size+1)+' / 8. Comparte el código y pulsa empezar.');}
+  });
+  conn.on('data',msg=>{
+    if(!msg||typeof msg!=='object')return;
+    if(msg.type==='input'&&world&&world.players[slot])netInput[slot]={input:msg.input||{},at:Date.now()};
+    if(msg.type==='ready')broadcast({type:'lobby',players:hostConnections.size+1});
+  });
+  conn.on('close',()=>{
+    hostConnections.delete(conn.peer);hostReservations.delete(slot);delete netInput[slot];
+    if(hostStarted&&world&&world.players[slot]){world.players[slot].bot=true;world.players[slot].name='BOT '+(slot+1);}
+    setLobby('Jugadores conectados: '+(hostConnections.size+1)+' / 8.');
+  });
+}
+async function createOnlineRoom(){
+  resetNetwork();mode='host';showScreen('lobby');$('lobbyTitle').textContent='CREANDO SALA ONLINE';$('roomCode').classList.add('hidden');$('copyRoomBtn').classList.add('hidden');$('startOnlineBtn').classList.add('hidden');setLobby('Conectando con el servicio de salas...');
+  try{await loadPeerJS();peer=new Peer();peer.on('open',id=>{hostRoomId=id;$('roomCode').textContent=id;$('roomCode').classList.remove('hidden');$('copyRoomBtn').classList.remove('hidden');$('startOnlineBtn').classList.remove('hidden');$('lobbyTitle').textContent='¡SALA CREADA!';setLobby('Código de sala: compártelo con hasta 7 jugadores. Cuando estén listos, empieza.');});peer.on('connection',setupHostConnection);peer.on('error',peerError);}
+  catch(err){setLobby(err.message);toast(err.message);}
+}
+async function joinOnlineRoom(){
+  const room=$('roomInput').value.trim();if(!room){toast('Escribe el código de la sala.');return;}
+  prepareAudio();
+  resetNetwork();mode='client';showScreen('lobby');$('lobbyTitle').textContent='UNIÉNDOSE A LA SALA';$('roomCode').classList.add('hidden');$('copyRoomBtn').classList.add('hidden');$('startOnlineBtn').classList.add('hidden');setLobby('Conectando...');
+  try{await loadPeerJS();peer=new Peer();peer.on('open',()=>{clientConn=peer.connect(room,{reliable:true});clientConn.on('open',()=>{setLobby('Conectado. Esperando a que el anfitrión empiece...');clientConn.send({type:'ready'});});clientConn.on('data',onClientMessage);clientConn.on('close',()=>{setLobby('Se perdió la conexión con el anfitrión.');toast('Conexión cerrada.');});});peer.on('error',peerError);}
+  catch(err){setLobby(err.message);toast(err.message);}
+}
+function onClientMessage(msg){
+  if(!msg||typeof msg!=='object')return;
+  if(msg.type==='full'){setLobby('La sala está llena (8/8).');toast('Sala llena.');return;}
+  if(msg.type==='welcome'){mySlot=msg.slot;setLobby('Conectado como jugador '+(mySlot+1)+'. Esperando el inicio...');}
+  if(msg.type==='lobby')setLobby('Jugadores conectados: '+msg.players+' / 8. Esperando al anfitrión...');
+  if(msg.type==='start'||msg.type==='state'||msg.type==='finish'){
+    if(msg.slot!==undefined)mySlot=msg.slot;
+    applySnapshot(msg.state);
+    if(msg.type==='start'){$('netInfo').textContent='ONLINE · SALA P2P';cameraX=0;cameraY=0;startMusic();showScreen('game');toast('¡La partida ha comenzado!');}
+    if(msg.type==='finish'||world.ended){finishMatchClient();}
+  }
+}
+function finishMatchClient(){
+  if(!world)return;stopMusic();
+  const {scores,blue,red}=countScores();const sorted=world.players.slice().sort((a,b)=>scores[b.slot]-scores[a.slot]);const best=sorted[0];
+  $('winnerLine').textContent=best?'MVP: '+best.name+' · '+scores[best.slot]+' casillas':'¡Empate!';
+  $('resultSummary').textContent=(blue>red?'EQUIPO AZUL':red>blue?'EQUIPO ROSA':'EMPATE')+' domina el mapa. Azul: '+blue+' casillas · Rosa: '+red+' casillas.';
+  for(const [teamId,id] of [[0,'blueResults'],[1,'redResults']]){const ul=$(id);ul.replaceChildren();world.players.filter(p=>p.team===teamId).sort((a,b)=>scores[b.slot]-scores[a.slot]).forEach(p=>{const li=document.createElement('li'),n=document.createElement('span'),s=document.createElement('b');n.textContent=p.name+(p.bot?' · BOT':'');s.textContent=scores[p.slot]+' casillas';li.append(n,s);ul.appendChild(li);});}
+  showScreen('results');
+}
+function startHostedGame(){
+  if(mode!=='host'||!peer){toast('La sala aún no está lista.');return;}
+  const slots=[0,...Array.from(hostReservations)];world=createWorld(slots);world.players[0].name='ANFITRIÓN';
+  for(const slot of slots)if(slot>0){world.players[slot].bot=false;world.players[slot].name='ONLINE '+(slot+1);}
+  hostStarted=true;mySlot=0;cameraX=0;cameraY=0;startMusic();$('netInfo').textContent='ANFITRIÓN · ONLINE P2P';showScreen('game');broadcast({type:'start',state:snapshot()});toast('¡Partida online iniciada!');
+}
+
+$('localBtn').addEventListener('click',beginLocal);
+$('musicBtn').addEventListener('click',toggleMusic);
+$('hostBtn').addEventListener('click',createOnlineRoom);
+$('showJoinBtn').addEventListener('click',()=>{$('joinBox').classList.toggle('hidden');$('roomInput').focus();});
+$('joinBtn').addEventListener('click',joinOnlineRoom);
+$('roomInput').addEventListener('keydown',e=>{if(e.key==='Enter')joinOnlineRoom();});
+$('copyRoomBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(hostRoomId);toast('Código copiado.');}catch(e){toast('Selecciona y copia el código manualmente.');}});
+$('startOnlineBtn').addEventListener('click',startHostedGame);
+$('backLobbyBtn').addEventListener('click',()=>{resetNetwork();showScreen('menu');});
+$('againBtn').addEventListener('click',()=>{resetNetwork();world=null;showScreen('menu');});
+
+// Evitar que el navegador se quede con el foco en controles cuando comienza una partida.
+$('localBtn').addEventListener('click',()=>{window.focus();});
+
+})();
+</script>
+</body>
+</html>

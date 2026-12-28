@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="PINTAZO! ARENA: un juego arcade de pintura 4 contra 4. Entra, crea una sala y juega con tus amigos.">
+  <meta property="og:title" content="PINTAZO! ARENA — ¡Pinta el mapa!">
+  <meta property="og:description" content="Corre, apunta y cubre la arena de color. Juega local u online con hasta 8 jugadores.">
+  <meta property="og:type" content="website">
+  <title>PINTAZO! ARENA — ¡Pinta el mapa!</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#0b111d;--panel:#151f30;--panel2:#1d2b40;--line:#344a67;--cyan:#49dcff;--pink:#ff658d;--yellow:#ffe47a;--text:#f4f7ff;--muted:#a9bad0;--green:#73efae}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:20px 20px}
+    a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+    header{height:74px;border-bottom:1px solid #26364d;background:#0b111deF;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
+    .nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:11px;font-weight:1000;letter-spacing:-.06em;font-size:19px}.brand-mark{width:34px;height:34px;background:var(--yellow);border:3px solid #fff1a7;box-shadow:4px 4px 0 #8b552b;position:relative}.brand-mark:before,.brand-mark:after{content:"";position:absolute;width:9px;height:9px;background:var(--cyan);border:2px solid #0b111d}.brand-mark:before{left:-7px;top:10px}.brand-mark:after{right:-7px;bottom:2px;background:var(--pink)}.brand span{color:var(--cyan)}
+    .navlinks{display:flex;align-items:center;gap:24px;color:var(--muted);font-size:12px;font-weight:800}.navlinks a:hover{color:var(--cyan)}
+    .pixel-btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;padding:14px 19px;background:#087eae;border:2px solid #78eaff;box-shadow:0 5px 0 #064b6c;color:white;font:900 13px ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;transition:transform .12s,filter .12s;cursor:pointer}.pixel-btn:hover{filter:brightness(1.15);transform:translateY(-2px)}.pixel-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #064b6c}.pixel-btn.pink{background:#a82d57;border-color:#ff9ab6;box-shadow:0 5px 0 #631d3c}.pixel-btn.yellow{background:var(--yellow);border-color:#fff0a4;color:#263047;box-shadow:0 5px 0 #946c2a}
+    .hero{padding:76px 0 64px;display:grid;grid-template-columns:1fr 1.02fr;gap:42px;align-items:center;min-height:570px}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--green);font-size:11px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}.dot{width:8px;height:8px;background:var(--green);box-shadow:0 0 12px var(--green)}h1{font-size:clamp(54px,8vw,96px);line-height:.83;letter-spacing:-.1em;margin:19px 0 24px;color:var(--yellow);text-shadow:5px 5px 0 #9c542b,9px 9px 0 #080e17}h1 span{display:block;color:var(--cyan);font-size:.52em;letter-spacing:.2em;margin:18px 0 0 6px;text-shadow:3px 3px 0 #12516a}.hero-copy{max-width:520px;color:#c2d0e3;font-size:14px;line-height:1.9}.hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:27px}.hero-note{font-size:10px;color:#8398b3;margin-top:20px;line-height:1.7}
+    .arena-frame{position:relative;padding:13px;background:#111b2b;border:3px solid #425976;box-shadow:9px 9px 0 #060a11,0 0 0 5px #17243a;transform:rotate(1deg)}.arena-frame:before{content:"ARENA PREVIEW // MAP 04";display:block;color:#9eb3ce;font-size:10px;letter-spacing:.16em;margin:0 0 10px}.arena{height:330px;overflow:hidden;position:relative;border:2px solid #6b819d;background-color:#33465a;background-image:linear-gradient(90deg,#202f40 1px,transparent 1px),linear-gradient(#202f40 1px,transparent 1px);background-size:24px 24px;image-rendering:pixelated}.arena:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,transparent 35%,#26394e 35% 42%,transparent 42% 59%,#26394e 59% 66%,transparent 66%);opacity:.8}.block{position:absolute;background:#202f42;border:4px solid #6d849e;box-shadow:5px 5px 0 #111b29}.b1{left:10%;top:15%;width:18%;height:22%}.b2{right:12%;top:12%;width:22%;height:18%}.b3{left:38%;top:40%;width:23%;height:20%}.b4{left:12%;bottom:10%;width:20%;height:16%}.b5{right:8%;bottom:12%;width:24%;height:20%}.paint{position:absolute;width:90px;height:78px;border-radius:48% 52% 42% 58%;filter:saturate(1.25);opacity:.9}.p1{background:#28c7f7;left:8%;top:47%;transform:rotate(20deg);box-shadow:24px -10px 0 -18px #28c7f7,44px 26px 0 -24px #28c7f7}.p2{background:#ff5684;right:18%;top:42%;transform:rotate(-25deg);box-shadow:-30px 28px 0 -17px #ff5684,38px -25px 0 -20px #ff5684}.p3{background:#f6ce53;left:46%;bottom:5%;width:72px;height:55px}.player{position:absolute;width:22px;height:22px;border:3px solid #eaf5ff;box-shadow:3px 3px 0 #0c1421;z-index:2}.player:before{content:"";position:absolute;width:13px;height:7px;right:-12px;top:5px;background:#d7e5f4;border:2px solid #172337}.player.blue{background:#2dcfff;left:24%;top:43%}.player.pink{background:#ff5a85;right:30%;top:61%}.player.yellow{background:#ffe27a;left:57%;top:19%}.arena-hud{position:absolute;inset:10px 10px auto;display:flex;justify-content:space-between;font-size:9px;font-weight:900;z-index:3;letter-spacing:.05em}.arena-hud span{padding:6px 8px;background:#0b1525dd;border:1px solid #7890ae}.arena-hud .blue-t{color:var(--cyan)}.arena-hud .pink-t{color:var(--pink)}.frame-caption{display:flex;justify-content:space-between;margin-top:10px;color:#90a4bf;font-size:9px;letter-spacing:.12em}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:6px auto 80px}.stat{padding:18px 15px;background:#141f30;border:1px solid #30445f;box-shadow:4px 4px 0 #080e18}.stat strong{display:block;color:var(--yellow);font-size:25px;margin-bottom:6px}.stat span{font-size:10px;color:var(--muted);letter-spacing:.08em}
+    section.content{padding:55px 0;border-top:1px solid #26364d}.section-tag{color:var(--pink);font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}.section-title{font-size:clamp(28px,4vw,42px);margin:10px 0 28px;letter-spacing:-.07em}.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.feature{padding:21px;background:linear-gradient(150deg,#1b2a40,#111b2b);border:2px solid #354c69;min-height:148px}.feature-icon{font-size:25px;margin-bottom:15px}.feature h3{margin:0 0 9px;font-size:14px;color:var(--cyan)}.feature p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+    .how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;counter-reset:steps}.step{background:#111b2a;padding:20px;border:1px dashed #516682}.step:before{counter-increment:steps;content:"0" counter(steps);display:block;color:var(--yellow);font-size:27px;font-weight:1000;margin-bottom:17px}.step h3{font-size:13px;margin:0 0 8px}.step p{font-size:11px;line-height:1.8;color:var(--muted);margin:0}
+    .controls-box{display:grid;grid-template-columns:1fr 1fr;gap:14px}.control-card{padding:20px;background:#141f30;border:1px solid #354b68}.control-card h3{margin:0 0 12px;color:var(--pink);font-size:12px}.control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #273951;font-size:11px;color:#cad7e8}.keys{display:flex;gap:4px;flex-wrap:wrap}.key{display:inline-flex;align-items:center;justify-content:center;min-width:25px;padding:4px 6px;background:#091320;border:1px solid #6b809c;border-bottom-width:3px;color:white;font-size:10px;font-weight:900}
+    .callout{margin:58px 0 80px;padding:30px;background:linear-gradient(110deg,#16304b,#292442);border:2px solid #56718f;box-shadow:7px 7px 0 #070c14;display:flex;justify-content:space-between;align-items:center;gap:20px}.callout h2{margin:0 0 8px;font-size:clamp(22px,3vw,34px);color:var(--yellow)}.callout p{margin:0;font-size:11px;color:#c1d0e2;line-height:1.7}
+    footer{border-top:1px solid #26364d;padding:25px 0 32px;color:#8296b1;font-size:10px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:800px){.hero{grid-template-columns:1fr;padding:55px 0 45px;gap:38px}.arena-frame{max-width:620px;width:100%;margin:auto}.stats{grid-template-columns:repeat(2,1fr);margin-bottom:55px}.feature-grid{grid-template-columns:1fr 1fr}.callout{align-items:flex-start;flex-direction:column}}
+    @media(max-width:540px){.wrap{width:min(100% - 24px,1120px)}header{height:62px}.navlinks{gap:12px;font-size:10px}.navlinks a:not(.nav-play){display:none}.brand{font-size:15px}.brand-mark{width:29px;height:29px}.hero{padding-top:45px}h1{font-size:58px}.arena{height:245px}.stats{gap:8px}.stat{padding:14px 10px}.feature-grid,.how-grid,.controls-box{grid-template-columns:1fr}.callout{padding:22px}.pixel-btn{font-size:11px;padding:12px 14px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html" aria-label="PINTAZO! ARENA inicio"><i class="brand-mark" aria-hidden="true"></i><span>PINTAZO! <span>ARENA</span></span></a>
+      <nav class="navlinks" aria-label="Navegación"><a href="#como-jugar">CÓMO JUGAR</a><a href="#controles">CONTROLES</a><a class="pixel-btn pink nav-play" href="jugar.html">JUGAR AHORA ↗</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <div class="eyebrow"><i class="dot"></i> ARENA MULTIJUGADOR · 4 VS 4</div>
+        <h1>PINTAZO!<span>ARENA</span></h1>
+        <p class="hero-copy">¡La arena es tu lienzo! Corre por mapas enormes, apunta tu lanzador de pintura y cubre el escenario de tu color. Juega en local o crea una sala para competir con tus amigos.</p>
+        <div class="hero-actions"><a class="pixel-btn yellow" href="jugar.html">▶ JUGAR GRATIS</a><a class="pixel-btn" href="#como-jugar">VER CÓMO SE JUEGA</a></div>
+        <p class="hero-note">SIN DESCARGAS · JUEGO EN EL NAVEGADOR · HASTA 8 JUGADORES<br>Para jugar online, todos necesitan conexión a Internet.</p>
+      </div>
+      <div class="arena-frame" aria-label="Vista decorativa de un mapa de PINTAZO ARENA">
+        <div class="arena">
+          <div class="arena-hud"><span class="blue-t">AZUL 42%</span><span>01:35</span><span class="pink-t">ROSA 38%</span></div>
+          <i class="block b1"></i><i class="block b2"></i><i class="block b3"></i><i class="block b4"></i><i class="block b5"></i>
+          <i class="paint p1"></i><i class="paint p2"></i><i class="paint p3"></i>
+          <i class="player blue"></i><i class="player pink"></i><i class="player yellow"></i>
+        </div>
+        <div class="frame-caption"><span>MAPA ALEATORIO // 04</span><span>● EN PARTIDA</span></div>
+      </div>
+    </div>
+
+    <div class="wrap stats" aria-label="Características principales">
+      <div class="stat"><strong>4 VS 4</strong><span>DOS EQUIPOS</span></div>
+      <div class="stat"><strong>8</strong><span>JUGADORES MÁXIMOS</span></div>
+      <div class="stat"><strong>90×60</strong><span>CASILLAS DE MAPA</span></div>
+      <div class="stat"><strong>100%</strong><span>CAOS DE COLOR</span></div>
+    </div>
+
+    <section class="content" id="como-jugar">
+      <div class="wrap">
+        <div class="section-tag">PREPARA LA PINTURA</div>
+        <h2 class="section-title">¿Cómo se juega?</h2>
+        <div class="feature-grid">
+          <article class="feature"><div class="feature-icon">🎨</div><h3>Conquista el mapa</h3><p>Pinta tantas casillas como puedas. Cada zona cubierta suma para tu puntuación y la de tu equipo.</p></article>
+          <article class="feature"><div class="feature-icon">⚡</div><h3>Desbloquea habilidades</h3><p>Consigue puntos de pintura para cargar habilidades especiales y cambiar el rumbo de la partida.</p></article>
+          <article class="feature"><div class="feature-icon">💥</div><h3>Compite y reaparece</h3><p>Vigila tu barra de vida. Cuando te eliminen, observa la partida y vuelve en unos segundos.</p></article>
+          <article class="feature"><div class="feature-icon">🗺️</div><h3>Mapas cambiantes</h3><p>Cada partida genera un escenario diferente con obstáculos y caminos para explorar.</p></article>
+          <article class="feature"><div class="feature-icon">🕹️</div><h3>Local u online</h3><p>Comparte teclado o mandos en el mismo ordenador, o crea una sala y pasa el código a tus amigos.</p></article>
+          <article class="feature"><div class="feature-icon">🏆</div><h3>¡Consigue el primer puesto!</h3><p>Al terminar el tiempo, se muestran las puntuaciones. ¡Gana quien más territorio haya pintado!</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="wrap">
+        <div class="section-tag">ENTRA EN LA PARTIDA</div>
+        <h2 class="section-title">Juega con tus amigos en 3 pasos</h2>
+        <div class="how-grid">
+          <article class="step"><h3>Abre el juego</h3><p>Pulsa «Jugar gratis». No necesitas instalar nada: PINTAZO! ARENA se abre en tu navegador.</p></article>
+          <article class="step"><h3>Crea una sala</h3><p>Elige «Crear sala online». Cuando aparezca tu código, cópialo y compártelo con tus amigos.</p></article>
+          <article class="step"><h3>¡A pintar!</h3><p>Tus amigos introducen el código en «Unirse online». El anfitrión empieza cuando estén listos.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content" id="controles">
+      <div class="wrap">
+        <div class="section-tag">CONTROLES RÁPIDOS</div>
+        <h2 class="section-title">Aprende a moverte</h2>
+        <div class="controls-box">
+          <div class="control-card"><h3>JUGADOR 1</h3>
+            <div class="control-row"><span>Moverse</span><span class="keys"><b class="key">W</b><b class="key">A</b><b class="key">S</b><b class="key">D</b></span></div>
+            <div class="control-row"><span>Apuntar</span><span class="keys"><b class="key">↑</b><b class="key">←</b><b class="key">↓</b><b class="key">→</b></span></div>
+            <div class="control-row"><span>Pintar</span><span class="key">ESPACIO</span></div>
+            <div class="control-row"><span>Habilidad</span><span class="key">E</span></div>
+          </div>
+          <div class="control-card"><h3>JUGADOR 2 · LOCAL</h3>
+            <div class="control-row"><span>Moverse</span><span class="keys"><b class="key">I</b><b class="key">J</b><b class="key">K</b><b class="key">L</b></span></div>
+            <div class="control-row"><span>Apuntar</span><span class="keys"><b class="key">T</b><b class="key">F</b><b class="key">G</b><b class="key">H</b></span></div>
+            <div class="control-row"><span>Pintar / habilidad</span><span class="keys"><b class="key">Y</b><b class="key">U</b></span></div>
+            <div class="control-row"><span>Jugadores 3–8</span><span>Mandos</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap callout">
+      <div><h2>¿Preparado para llenar la arena?</h2><p>Forma tu equipo, comparte el código y que empiece la batalla de pintura.</p></div>
+      <a class="pixel-btn yellow" href="jugar.html">ENTRAR A JUGAR ↗</a>
+    </div>
+  </main>
+  <footer><div class="wrap foot"><span>© <span id="year"></span> PINTAZO! ARENA · PROYECTO INDIE</span><span>HECHO PARA JUGAR Y DIVERTIRSE · PIXEL ART</span></div></footer>
+  <script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+</body>
+</html>
